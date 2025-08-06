@@ -192,12 +192,27 @@ async def create_appointment(appointment: AppointmentCreate, current_user: dict 
         "created_by_email": current_user["email"]
     }
     
-    appointments_collection.insert_one(new_appointment)
+    # Insert with MongoDB, then remove _id for clean response
+    result = appointments_collection.insert_one(new_appointment)
+    
+    # Create clean response without MongoDB ObjectId
+    response_appointment = {
+        "id": appointment_id,
+        "client_name": appointment.client_name,
+        "client_phone": appointment.client_phone,
+        "appointment_date": appointment.appointment_date,
+        "appointment_time": appointment.appointment_time,
+        "payment_method": appointment.payment_method,
+        "notes": appointment.notes or "",
+        "created_at": new_appointment["created_at"],
+        "created_by": current_user["user_id"],
+        "created_by_email": current_user["email"]
+    }
     
     return {
         "id": appointment_id,
         "message": "Agendamento criado com sucesso",
-        "appointment": new_appointment
+        "appointment": response_appointment
     }
 
 @app.get("/api/appointments")
